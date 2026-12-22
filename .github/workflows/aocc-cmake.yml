@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get Sources
-        uses: actions/checkout@v4.1.7
+        uses: actions/checkout@v7
 
       - name: Install Dependencies
         shell: bash
@@ -43,7 +43,7 @@ jobs:
 
       - name: Cache OpenMPI 4.1.6 installation
         id: cache-openmpi-4_1_6
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /home/runner/work/hdf5/hdf5/openmpi-4.1.6-install
           key: ${{ runner.os }}-${{ runner.arch }}-openmpi-4_1_6-cache
