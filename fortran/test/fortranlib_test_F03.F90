@@ -10,13 +10,12 @@
 ! COPYRIGHT
 ! * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 !   Copyright by The HDF Group.                                               *
-!   Copyright by the Board of Trustees of the University of Illinois.         *
 !   All rights reserved.                                                      *
 !                                                                             *
 !   This file is part of HDF5.  The full HDF5 copyright notice, including     *
 !   terms governing use, modification, and redistribution, is contained in    *
 !   the COPYING file, which can be found at the root of the source code       *
-!   distribution tree, or in https://support.hdfgroup.org/ftp/HDF5/releases.  *
+!   distribution tree, or in https://www.hdfgroup.org/licenses.               *
 !   If you do not have access to either file, you may request a copy from     *
 !   help@hdfgroup.org.                                                        *
 ! * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -24,7 +23,7 @@
 !*****
 
 PROGRAM fortranlibtest_F03
-  
+
   USE HDF5
   USE THDF5_F03
 
@@ -48,7 +47,7 @@ PROGRAM fortranlibtest_F03
   IF(total_error .EQ. 0) THEN
      WRITE(*, '(" FORTRANLIB_TEST is linked with HDF5 Library version ")', advance="NO")
      WRITE(*, '(I0)', advance="NO") majnum
-     WRITE(*, '(".")', advance="NO") 
+     WRITE(*, '(".")', advance="NO")
      WRITE(*, '(I0)', advance="NO") minnum
      WRITE(*, '(" release ")', advance="NO")
      WRITE(*, '(I0)') relnum
@@ -56,12 +55,11 @@ PROGRAM fortranlibtest_F03
      total_error = total_error + 1
   ENDIF
 
-  ret_total_error = 0
-!  PROBLEMS with C
-!  CALL test_error(ret_total_error)
-!  CALL write_test_status(ret_total_error, ' Test error API based on data I/O', total_error)
-
   WRITE(*,*)
+
+  ret_total_error = 0
+  CALL test_error(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Testing error API based on data I/O', total_error)
 
   ret_total_error = 0
   CALL test_array_compound_atomic(ret_total_error)
@@ -77,11 +75,11 @@ PROGRAM fortranlibtest_F03
 
   ret_total_error = 0
   CALL t_enum(ret_total_error)
-  CALL write_test_status(ret_total_error, ' Testing writing/reading enum dataset, using C_LOC', total_error)  
+  CALL write_test_status(ret_total_error, ' Testing writing/reading enum dataset, using C_LOC', total_error)
 
   ret_total_error = 0
   CALL t_enum_conv(ret_total_error)
-  CALL write_test_status(ret_total_error, ' Testing enumeration conversions', total_error)  
+  CALL write_test_status(ret_total_error, ' Testing enumeration conversions', total_error)
 
   ret_total_error = 0
   CALL t_bit(ret_total_error)
@@ -89,7 +87,7 @@ PROGRAM fortranlibtest_F03
 
   ret_total_error = 0
   CALL t_opaque(ret_total_error)
-  CALL write_test_status(ret_total_error, ' Testing writing/reading opaque datatypes, using C_LOC', total_error) 
+  CALL write_test_status(ret_total_error, ' Testing writing/reading opaque datatypes, using C_LOC', total_error)
 
   ret_total_error = 0
   CALL t_objref(ret_total_error)
@@ -97,7 +95,7 @@ PROGRAM fortranlibtest_F03
 
   ret_total_error = 0
   CALL t_regref(ret_total_error)
-  CALL write_test_status(ret_total_error, ' Testing writing/reading region references, using C_LOC', total_error)  
+  CALL write_test_status(ret_total_error, ' Testing writing/reading region references, using C_LOC', total_error)
 
   ret_total_error = 0
   CALL t_vlen(ret_total_error)
@@ -136,8 +134,12 @@ PROGRAM fortranlibtest_F03
   CALL write_test_status(ret_total_error, ' Test basic generic property list callback functionality', total_error)
 
   ret_total_error = 0
-  CALL test_iter_group(ret_total_error)
+  CALL test_iter_group(cleanup, ret_total_error)
   CALL write_test_status(ret_total_error, ' Testing group iteration functionality', total_error)
+
+  ret_total_error = 0
+  CALL test_visit(cleanup, ret_total_error)
+  CALL write_test_status(ret_total_error, ' Testing link visit functionality', total_error)
 
   ret_total_error = 0
   CALL test_nbit(ret_total_error)
@@ -150,10 +152,14 @@ PROGRAM fortranlibtest_F03
   ret_total_error = 0
   CALL test_h5p_file_image(ret_total_error)
   CALL write_test_status(ret_total_error, ' Testing h5pset/get file image', total_error)
-  
+
+  ret_total_error = 0
+  CALL multiple_dset_rw(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Testing multi-dataset reads and writes', total_error)
+
 !     write(*,*)
 !     write(*,*) '========================================='
-!     write(*,*) 'Testing GROUP interface             '
+!     write(*,*) 'Testing OBJECT interface                 '
 !     write(*,*) '========================================='
 
   ret_total_error = 0
@@ -161,16 +167,16 @@ PROGRAM fortranlibtest_F03
   CALL write_test_status(ret_total_error, ' Testing object functions ', total_error)
 
   ret_total_error = 0
-  CALL obj_visit(ret_total_error)
+  CALL test_obj_visit(ret_total_error)
   CALL write_test_status(ret_total_error, ' Testing object visiting functions ', total_error)
 
   ret_total_error = 0
-  CALL obj_info(ret_total_error)
+  CALL test_obj_info(ret_total_error)
   CALL write_test_status(ret_total_error, ' Testing object info functions ', total_error)
 
   ret_total_error = 0
-  CALL test_get_file_image(ret_total_error)
-  CALL write_test_status(ret_total_error, ' Testing get file image ', total_error)
+  CALL test_error_stack(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Test error H5E API stack operations', total_error)
 
 !     write(*,*)
 !     write(*,*) '========================================='
@@ -188,7 +194,7 @@ PROGRAM fortranlibtest_F03
   WRITE(*, fmt = '(i4)', advance='NO') total_error
   WRITE(*, fmt = '(12a)' ) ' error(s) ! '
   WRITE(*,*) '                  ============================================  '
-  
+
   CALL h5close_f(error)
 
   ! if errors detected, exit with non-zero code.
